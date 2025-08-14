@@ -1,0 +1,2541 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com https://www.gstatic.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Setlist — Gestão de Repertórios</title>
+<link rel="icon" href="data:;base64,iVBw0KGgo=">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --bg-secondary:#141414;
+    --panel:#1a1a1a;
+    --card:#1f1f1f;
+    --card-hover:#252525;
+    --border:#2a2a2a;
+    --text-primary:#ffffff;
+    --text-secondary:#b3b3b3;
+    --text-muted:#666666;
+    --accent:#1db954;
+    --accent-hover:#1ed760;
+    --accent-dark:#169c46;
+    --warning:#ff9500;
+    --danger:#ff453a;
+    --shadow:0 4px 24px rgba(0,0,0,0.4);
+    --shadow-card:0 2px 8px rgba(0,0,0,0.3);
+    --radius:12px;
+    --radius-small:8px;
+    --transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  *{box-sizing:border-box}
+  
+  body{
+    margin:0;
+    padding:0;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;
+    background:linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+    color:var(--text-primary);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  
+  .app-container{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  
+  header{
+    padding:16px 24px;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    backdrop-filter:blur(20px);
+    box-shadow:var(--shadow-card);
+    flex-shrink:0;
+    position:sticky;
+    top:0;
+    z-index:100;
+  }
+  
+  header h1{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  
+  header .meta{
+    font-size:13px;
+    color:var(--text-muted);
+    font-weight:500;
+  }
+
+  header .user-info{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:13px;
+    color:var(--text-secondary);
+  }
+
+  .auth-screen{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    min-height:calc(100vh - 80px);
+    min-height:calc(100dvh - 80px);
+  }
+
+  .auth-card{
+    background:var(--card);
+    padding:32px;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow-card);
+    width:100%;
+    max-width:400px;
+    text-align:center;
+  }
+
+  .auth-tabs{
+    display:flex;
+    margin-bottom:24px;
+    background:var(--bg-secondary);
+    border-radius:var(--radius-small);
+    padding:4px;
+  }
+
+  .auth-tab{
+    flex:1;
+    padding:12px;
+    background:transparent;
+    border:none;
+    color:var(--text-muted);
+    font-weight:600;
+    border-radius:var(--radius-small);
+    cursor:pointer;
+    transition:var(--transition);
+    font-family:inherit;
+    font-size:14px;
+    min-height:44px;
+  }
+
+  .auth-tab.active{
+    background:var(--accent);
+    color:white;
+  }
+
+  .loading{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    color:var(--text-muted);
+    font-size:14px;
+    padding:20px;
+  }
+
+  .spinner{
+    width:16px;
+    height:16px;
+    border:2px solid var(--border);
+    border-top:2px solid var(--accent);
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+  }
+
+  @keyframes spin{
+    0%{transform:rotate(0deg)}
+    100%{transform:rotate(360deg)}
+  }
+
+  .error{
+    background:rgba(255,69,58,0.1);
+    border:1px solid rgba(255,69,58,0.3);
+    color:#ff453a;
+    padding:12px;
+    border-radius:var(--radius-small);
+    margin-bottom:16px;
+    font-size:14px;
+  }
+
+  .success{
+    background:rgba(29,185,84,0.1);
+    border:1px solid rgba(29,185,84,0.3);
+    color:var(--accent);
+    padding:12px;
+    border-radius:var(--radius-small);
+    margin-bottom:16px;
+    font-size:14px;
+  }
+  
+  main.screen{
+    flex:1;
+    overflow:auto;
+    padding:20px 24px;
+    padding-bottom:90px;
+    scrollbar-width:thin;
+    scrollbar-color:var(--border) transparent;
+    -webkit-overflow-scrolling:touch;
+  }
+  
+  main.screen::-webkit-scrollbar{width:6px}
+  main.screen::-webkit-scrollbar-track{background:transparent}
+  main.screen::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  
+  .menu-bottom{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    height:70px;
+    background:var(--panel);
+    display:flex;
+    border-top:1px solid var(--border);
+    backdrop-filter:blur(20px);
+    box-shadow:0 -4px 24px rgba(0,0,0,0.3);
+    z-index:200;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  
+  .menu-bottom button{
+    flex:1;
+    border:0;
+    background:transparent;
+    color:var(--text-muted);
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    transition:var(--transition);
+    padding:12px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    min-height:44px;
+    touch-action:manipulation;
+  }
+  
+  .menu-bottom button:hover,
+  .menu-bottom button:focus{
+    color:var(--text-secondary);
+    background:rgba(255,255,255,0.05);
+  }
+  
+  .menu-bottom button.active{
+    color:var(--accent);
+    background:rgba(29,185,84,0.1);
+  }
+  
+  .menu-bottom button::before{
+    content:'';
+    width:24px;
+    height:24px;
+    background-size:contain;
+    filter:brightness(0.6);
+    transition:var(--transition);
+    margin-bottom:4px;
+  }
+  
+  .menu-bottom button.active::before{filter:brightness(1)}
+  #m-home::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 24 24'%3E%3Cpath d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/%3E%3C/svg%3E")}
+  #m-gigs::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 24 24'%3E%3Cpath d='M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'/%3E%3C/svg%3E")}
+  #m-musicas::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/%3E%3C/svg%3E")}
+  #m-cantores::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 24 24'%3E%3Cpath d='M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z'/%3E%3C/svg%3E")}
+  #m-config::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 24 24'%3E%3Cpath d='M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z'/%3E%3C/svg%3E")}
+  
+  .row{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  
+  .card{
+    background:var(--card);
+    padding:24px;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow-card);
+    transition:var(--transition);
+    backdrop-filter:blur(10px);
+    margin-bottom:20px;
+  }
+  
+  .card:hover{
+    border-color:rgba(29,185,84,0.3);
+    transform:translateY(-2px);
+    box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  }
+  
+  .card h3{
+    margin:0 0 16px 0;
+    font-size:18px;
+    font-weight:700;
+    color:var(--text-primary);
+  }
+  
+  input,select,textarea{
+    width:100%;
+    padding:12px 16px;
+    border-radius:var(--radius-small);
+    border:1px solid var(--border);
+    background:var(--bg-secondary);
+    color:var(--text-primary);
+    font-size:16px;
+    transition:var(--transition);
+    font-family:inherit;
+    min-height:44px;
+    touch-action:manipulation;
+  }
+  
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(29,185,84,0.1);
+  }
+  
+  input::placeholder,textarea::placeholder{color:var(--text-muted)}
+  
+  textarea{
+    min-height:120px;
+    white-space:pre-wrap;
+    resize:vertical;
+    font-family:'SF Mono',Monaco,Consolas,'Liberation Mono',monospace;
+    line-height:1.6;
+  }
+  
+  .btn{
+    padding:12px 24px;
+    border-radius:var(--radius-small);
+    border:0;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+    transition:var(--transition);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    font-family:inherit;
+    min-height:44px;
+    touch-action:manipulation;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+  
+  .btn:hover:not(:disabled){
+    transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(29,185,84,0.4);
+  }
+  
+  .btn:active{transform:translateY(0)}
+
+  .btn:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    transform:none;
+  }
+  
+  .btn.secondary{
+    background:var(--card);
+    color:var(--text-primary);
+    border:1px solid var(--border);
+  }
+  
+  .btn.secondary:hover:not(:disabled){
+    background:var(--card-hover);
+    box-shadow:var(--shadow-card);
+  }
+
+  .btn.warning{
+    background:linear-gradient(135deg, var(--warning) 0%, #ffb84d 100%);
+  }
+
+  .btn.danger{
+    background:linear-gradient(135deg, var(--danger) 0%, #ff6b6b 100%);
+  }
+  
+  .small{
+    font-size:13px;
+    color:var(--text-muted);
+    font-weight:500;
+  }
+  
+  .list{
+    max-height:60vh;
+    overflow:auto;
+    margin-top:12px;
+    scrollbar-width:thin;
+    scrollbar-color:var(--border) transparent;
+    -webkit-overflow-scrolling:touch;
+  }
+  
+  .list::-webkit-scrollbar{width:6px}
+  .list::-webkit-scrollbar-track{background:transparent}
+  .list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  
+  .split{
+    display:flex;
+    gap:20px;
+    min-height:0;
+    flex:1;
+  }
+  
+  .leftPane{
+    width:360px;
+    background:var(--card);
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    padding:0;
+    overflow:hidden;
+    box-shadow:var(--shadow-card);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  
+  .leftHeader{
+    padding:20px 24px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--panel);
+    flex-shrink:0;
+  }
+  
+  .leftHeader b{
+    font-size:16px;
+    font-weight:700;
+    color:var(--text-primary);
+  }
+  
+  .icons{display:flex;gap:8px}
+  
+  .iconBtn{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    color:var(--text-secondary);
+    cursor:pointer;
+    padding:8px;
+    border-radius:var(--radius-small);
+    transition:var(--transition);
+    font-size:16px;
+    width:44px;
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    touch-action:manipulation;
+  }
+  
+  .iconBtn:hover,
+  .iconBtn:focus{
+    background:var(--accent);
+    color:white;
+    border-color:var(--accent);
+    transform:scale(1.05);
+  }
+  
+  .listItem{
+    padding:16px 24px;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;
+    transition:var(--transition);
+    position:relative;
+    min-height:44px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    touch-action:manipulation;
+  }
+  
+  .listItem:hover,
+  .listItem:focus{
+    background:var(--card-hover);
+  }
+  
+  .listItem.selected{
+    background:rgba(29,185,84,0.1);
+    border-left:4px solid var(--accent);
+  }
+  
+  .listItem .small{
+    margin-top:4px;
+    font-size:12px;
+  }
+  
+  .rightPane{
+    flex:1;
+    border-radius:var(--radius);
+    padding:24px;
+    background:var(--card);
+    border:1px solid var(--border);
+    overflow:auto;
+    box-shadow:var(--shadow-card);
+    -webkit-overflow-scrolling:touch;
+    min-height:0;
+  }
+  
+  .titulo{
+    font-size:24px;
+    font-weight:700;
+    color:var(--text-primary);
+    margin-bottom:8px;
+  }
+  
+  .meta{
+    color:var(--text-muted);
+    margin-bottom:12px;
+    font-weight:500;
+  }
+  
+  pre.letra{
+    white-space:pre-wrap;
+    background:var(--bg-secondary);
+    padding:20px;
+    border-radius:var(--radius-small);
+    border:1px solid var(--border);
+    font-family:'SF Mono',Monaco,Consolas,'Liberation Mono',monospace;
+    line-height:1.8;
+    color:var(--text-primary);
+    margin:16px 0;
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  
+  .modal{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,0.8);
+    backdrop-filter:blur(4px);
+    z-index:1000;
+    padding:20px;
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  
+  .modal .box{
+    background:var(--panel);
+    padding:32px;
+    border-radius:var(--radius);
+    width:680px;
+    max-width:100%;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    max-height:90vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    margin:auto;
+  }
+  
+  .modal h4{
+    margin:0 0 20px 0;
+    font-size:18px;
+    font-weight:700;
+    color:var(--text-primary);
+  }
+  
+  .row-gap{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .forgot-password{
+    text-align:center;
+    margin-top:16px;
+  }
+
+  .forgot-password button{
+    background:none;
+    border:none;
+    color:var(--accent);
+    text-decoration:underline;
+    cursor:pointer;
+    font-size:14px;
+    font-family:inherit;
+    min-height:44px;
+    touch-action:manipulation;
+  }
+
+  .music-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:16px;
+  }
+
+  .music-table th,
+  .music-table td{
+    padding:12px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+  }
+
+  .music-table th{
+    background:var(--bg-secondary);
+    color:var(--text-secondary);
+    font-weight:600;
+    font-size:14px;
+    position:sticky;
+    top:0;
+  }
+
+  .music-table tr{
+    cursor:pointer;
+    transition:var(--transition);
+  }
+
+  .music-table tr:hover{
+    background:var(--card-hover);
+  }
+
+  .music-table tr.selected{
+    background:rgba(29,185,84,0.1);
+  }
+
+  .youtube-link{
+    color:var(--accent);
+    text-decoration:none;
+    font-weight:500;
+  }
+
+  .youtube-link:hover{
+    text-decoration:underline;
+  }
+
+  .order-controls{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+
+  .order-btn{
+    padding:8px 16px;
+    border:1px solid var(--border);
+    background:var(--bg-secondary);
+    color:var(--text-secondary);
+    border-radius:var(--radius-small);
+    cursor:pointer;
+    font-size:13px;
+    transition:var(--transition);
+    font-family:inherit;
+    min-height:36px;
+  }
+
+  .order-btn.active{
+    background:var(--accent);
+    color:white;
+    border-color:var(--accent);
+  }
+
+  .order-btn:hover{
+    background:var(--card-hover);
+  }
+
+  .search-controls{
+    display:flex;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    html { color-scheme: dark; }
+  }
+  
+  /* Mobile specific improvements */
+  @media (max-width:1200px){
+    .split{
+      flex-direction:column;
+      gap:16px;
+    }
+    .leftPane{
+      width:100%;
+      max-height:300px;
+    }
+    .rightPane{
+      min-height:400px;
+    }
+    .modal .box{
+      width:95%;
+    }
+  }
+  
+  @media (max-width:768px){
+    header{
+      padding:12px 16px;
+    }
+    header h1{
+      font-size:18px;
+    }
+    .user-info{
+      flex-direction:column;
+      align-items:flex-end;
+      gap:4px;
+    }
+    main.screen{
+      padding:16px;
+      padding-bottom:90px;
+    }
+    .card{
+      padding:16px;
+      margin-bottom:16px;
+    }
+    .leftHeader{
+      padding:16px;
+    }
+    .listItem{
+      padding:12px 16px;
+    }
+    .modal .box{
+      padding:24px;
+      width:95%;
+      margin:20px;
+    }
+    .auth-card{
+      padding:24px;
+      margin:16px;
+    }
+    .row{
+      flex-direction:column;
+      gap:16px;
+    }
+    .titulo{
+      font-size:20px;
+    }
+    .menu-bottom{
+      height:80px;
+    }
+    .menu-bottom button{
+      font-size:11px;
+      padding:8px 4px;
+    }
+    .split{
+      gap:12px;
+    }
+    .leftPane{
+      max-height:250px;
+    }
+    .music-table{
+      font-size:14px;
+    }
+    .music-table th,
+    .music-table td{
+      padding:8px;
+    }
+    .search-controls{
+      flex-direction:column;
+      gap:8px;
+    }
+    .order-controls{
+      justify-content:center;
+    }
+  }
+
+  /* Safe area support for iOS */
+  @supports (padding: max(0px)) {
+    .menu-bottom {
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    main.screen {
+      padding-bottom: calc(90px + max(0px, env(safe-area-inset-bottom)));
+    }
+  }
+
+  /* Prevent zoom on inputs in iOS */
+  @media screen and (-webkit-min-device-pixel-ratio:0) {
+    select:focus,
+    textarea:focus,
+    input:focus {
+      font-size: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <header>
+    <h1>🎵 Setlist — Gestão de Repertórios</h1>
+    <div class="user-info">
+      <div class="meta">Sistema completo de gestão musical</div>
+      <div id="userDisplay" class="small"></div>
+      <button id="logoutBtn" class="btn secondary" style="padding:6px 12px;font-size:12px;display:none">Sair</button>
+    </div>
+  </header>
+
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <h3 style="margin-bottom:24px">🎵 Setlist</h3>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab">Entrar</button>
+        <button class="auth-tab" id="registerTab">Criar Conta</button>
+      </div>
+
+      <div id="authError" class="error" style="display:none"></div>
+      <div id="authSuccess" class="success" style="display:none"></div>
+
+      <!-- Login Form -->
+      <div id="loginForm" class="row-gap">
+        <input type="email" id="loginEmail" placeholder="Email" required="" autocomplete="email">
+        <input type="password" id="loginPassword" placeholder="Senha" required="" autocomplete="current-password">
+        <button class="btn" id="loginBtn">Entrar</button>
+        <div class="forgot-password">
+          <button type="button" id="forgotPasswordBtn">Esqueci minha senha</button>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="row-gap" style="display:none">
+        <input type="text" id="registerName" placeholder="Nome completo" required="" autocomplete="name">
+        <input type="email" id="registerEmail" placeholder="Email" required="" autocomplete="email">
+        <input type="password" id="registerPassword" placeholder="Senha (mín. 6 caracteres)" required="" autocomplete="new-password">
+        <input type="password" id="registerConfirmPassword" placeholder="Confirmar senha" required="" autocomplete="new-password">
+        <button class="btn" id="registerBtn">Criar Conta</button>
+        <div class="small">Ao criar uma conta, você concorda com nossos termos de uso.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appContainer" style="display:none" class="app-container">
+    <main class="screen" id="screen">
+      <div class="loading">
+        <div class="spinner"></div>
+        Carregando aplicação...
+      </div>
+    </main>
+    <footer class="menu-bottom">
+      <button id="m-home" aria-label="Home">Home</button>
+      <button id="m-gigs" aria-label="Gigs">Gigs</button>
+      <button id="m-musicas" aria-label="Músicas">Músicas</button>
+      <button id="m-cantores" aria-label="Cantores">Cantores</button>
+      <button id="m-config" aria-label="Configurações">Config</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+// Dark mode detection
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (event.matches) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+});
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBDgaC_3rOKsHy1uPKs99m2AhtGggQo4rc",
+  authDomain: "tokada-5e7ee.firebaseapp.com",
+  projectId: "tokada-5e7ee",
+  storageBucket: "tokada-5e7ee.firebasestorage.app",
+  messagingSenderId: "801445087597",
+  appId: "1:801445087597:web:d6ab21afb60fb906e6f264",
+  measurementId: "G-9Q799PKPXR"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Global state
+let state = { gigs: [], cantores: [], musicas: [], sharedGigs: [] };
+let currentUser = null;
+let currentGigIndex = -1;
+let currentCantorIndex = -1;
+let selectedGigSinger = -1;
+let selectedMusicIds = new Set();
+let musicSortOrder = 'music'; // 'music' ou 'cantor'
+
+// Utility functions
+function uid() { 
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6); 
+}
+
+function escape(s) { 
+  if (!s) return ''; 
+  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); 
+}
+
+function formatYouTubeLink(url) {
+  if (!url) return '';
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    return url;
+  }
+  // Auto-format if user didn't include full URL
+  if (url.includes('watch?v=') || url.length === 11) {
+    return `https://www.youtube.com/watch?v=${url.replace('watch?v=', '')}`;
+  }
+  return url;
+}
+
+// Firebase functions
+async function saveToFirebase() {
+  if (!currentUser) return;
+  
+  try {
+    await db.collection('users').doc(currentUser.uid).set({
+      gigs: state.gigs,
+      cantores: state.cantores,
+      musicas: state.musicas,
+      lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch (error) {
+    console.error('Erro ao salvar no Firebase:', error);
+  }
+}
+
+async function loadFromFirebase() {
+  if (!currentUser) return;
+  
+  try {
+    const doc = await db.collection('users').doc(currentUser.uid).get();
+    if (doc.exists) {
+      const data = doc.data();
+      state.gigs = data.gigs || [];
+      state.cantores = data.cantores || [];
+      state.musicas = data.musicas || [];
+      state.sharedGigs = [];
+    }
+  } catch (error) {
+    console.error('Erro ao carregar do Firebase:', error);
+  }
+}
+
+async function shareGigToFirebase(gigData) {
+  try {
+    const shareRef = await db.collection('sharedGigs').add({
+      ...gigData,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    return shareRef.id;
+  } catch (error) {
+    console.error('Erro ao compartilhar gig:', error);
+    throw error;
+  }
+}
+
+async function getSharedGig(shareId) {
+  try {
+    const doc = await db.collection('sharedGigs').doc(shareId).get();
+    if (doc.exists) {
+      return doc.data();
+    }
+    return null;
+  } catch (error) {
+    console.error('Erro ao buscar gig compartilhada:', error);
+    return null;
+  }
+}
+
+// Modal functions
+function showAlert(message) {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <div class='box'>
+      <h4>Aviso</h4>
+      <p style='margin-bottom:20px;color:var(--text-secondary)'>${message}</p>
+      <div style='display:flex;justify-content:flex-end'>
+        <button class='btn' onclick='this.closest(".modal").remove()'>OK</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.querySelector('.btn').focus();
+}
+
+function showConfirm(message, onConfirm) {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <div class='box'>
+      <h4>Confirmação</h4>
+      <p style='margin-bottom:20px;color:var(--text-secondary)'>${message}</p>
+      <div style='display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap'>
+        <button class='btn secondary' onclick='this.closest(".modal").remove()'>Cancelar</button>
+        <button class='btn' id='confirmBtn'>Confirmar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  
+  modal.querySelector('#confirmBtn').onclick = () => {
+    modal.remove();
+    onConfirm();
+  };
+  
+  modal.querySelector('#confirmBtn').focus();
+}
+
+function showPrompt(message, callback, defaultValue = '') {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <div class='box'>
+      <h4>Entrada</h4>
+      <p style='margin-bottom:12px;color:var(--text-secondary)'>${message}</p>
+      <input type='text' id='promptInput' style='margin-bottom:20px;font-size:16px' value='${defaultValue}' />
+      <div style='display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap'>
+        <button class='btn secondary' onclick='this.closest(".modal").remove()'>Cancelar</button>
+        <button class='btn' id='promptOk'>OK</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  
+  modal.querySelector('#promptOk').onclick = () => {
+    const val = modal.querySelector('#promptInput').value.trim();
+    modal.remove();
+    if(val) callback(val);
+  };
+  
+  modal.querySelector('#promptInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      modal.querySelector('#promptOk').click();
+    }
+  });
+  
+  setTimeout(() => modal.querySelector('#promptInput').focus(), 100);
+}
+
+function openModal(html) {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<div class='box'>${html}</div>`;
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.remove();
+  });
+  document.body.appendChild(modal);
+  return modal;
+}
+
+// Auth functions
+function showAuthError(message) {
+  const errorDiv = document.getElementById('authError');
+  if (errorDiv) {
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+    setTimeout(() => {
+      errorDiv.style.display = 'none';
+    }, 5000);
+  }
+}
+
+function showAuthSuccess(message) {
+  const successDiv = document.getElementById('authSuccess');
+  if (successDiv) {
+    successDiv.textContent = message;
+    successDiv.style.display = 'block';
+    setTimeout(() => {
+      successDiv.style.display = 'none';
+    }, 3000);
+  }
+}
+
+async function loginUser() {
+  const email = document.getElementById('loginEmail')?.value?.trim();
+  const password = document.getElementById('loginPassword')?.value;
+
+  if (!email || !password) {
+    showAuthError('Preencha email e senha');
+    return;
+  }
+
+  const loginBtn = document.getElementById('loginBtn');
+  if (loginBtn) {
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Entrando...';
+  }
+
+  try {
+    const userCredential = await auth.signInWithEmailAndPassword(email, password);
+    currentUser = userCredential.user;
+    
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'flex';
+    document.getElementById('userDisplay').textContent = currentUser.email.split('@')[0];
+    document.getElementById('logoutBtn').style.display = 'block';
+    
+    await loadFromFirebase();
+    openPage('home');
+    
+  } catch (error) {
+    let message = 'Erro ao fazer login';
+    if (error.code === 'auth/user-not-found') {
+      message = 'Usuário não encontrado';
+    } else if (error.code === 'auth/wrong-password') {
+      message = 'Senha incorreta';
+    } else if (error.code === 'auth/invalid-email') {
+      message = 'Email inválido';
+    }
+    showAuthError(message);
+  } finally {
+    if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Entrar';
+    }
+  }
+}
+
+async function registerUser() {
+  const name = document.getElementById('registerName')?.value?.trim();
+  const email = document.getElementById('registerEmail')?.value?.trim();
+  const password = document.getElementById('registerPassword')?.value;
+  const confirmPassword = document.getElementById('registerConfirmPassword')?.value;
+
+  if (!name || !email || !password) {
+    showAuthError('Preencha todos os campos');
+    return;
+  }
+
+  if (password.length < 6) {
+    showAuthError('A senha deve ter pelo menos 6 caracteres');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showAuthError('As senhas não coincidem');
+    return;
+  }
+
+  const registerBtn = document.getElementById('registerBtn');
+  if (registerBtn) {
+    registerBtn.disabled = true;
+    registerBtn.textContent = 'Criando conta...';
+  }
+
+  try {
+    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+    await userCredential.user.updateProfile({ displayName: name });
+    
+    showAuthSuccess('Conta criada com sucesso!');
+    
+    setTimeout(() => {
+      document.getElementById('loginTab').click();
+    }, 2000);
+
+  } catch (error) {
+    let message = 'Erro ao criar conta';
+    if (error.code === 'auth/email-already-in-use') {
+      message = 'Este email já está em uso';
+    } else if (error.code === 'auth/weak-password') {
+      message = 'Senha muito fraca';
+    } else if (error.code === 'auth/invalid-email') {
+      message = 'Email inválido';
+    }
+    showAuthError(message);
+  } finally {
+    if (registerBtn) {
+      registerBtn.disabled = false;
+      registerBtn.textContent = 'Criar Conta';
+    }
+  }
+}
+
+async function resetPassword() {
+  showPrompt('Digite seu email para redefinir a senha:', async (email) => {
+    try {
+      await auth.sendPasswordResetEmail(email);
+      showAuthSuccess('Email de redefinição enviado!');
+    } catch (error) {
+      showAuthError('Erro ao enviar email de redefinição');
+    }
+  });
+}
+
+function logoutUser() {
+  auth.signOut().then(() => {
+    currentUser = null;
+    state = { gigs: [], cantores: [], musicas: [], sharedGigs: [] };
+    
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('userDisplay').textContent = '';
+    document.getElementById('logoutBtn').style.display = 'none';
+    
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+  });
+}
+
+// Get cantor name by ID
+function getCantorNameById(id) {
+  const cantor = state.cantores.find(c => c.id === id);
+  return cantor ? cantor.nome : '—';
+}
+
+// Share gig functionality
+async function shareGig(gigIndex) {
+  const gig = state.gigs[gigIndex];
+  const shareData = {
+    nome: gig.nome,
+    data: gig.data,
+    cantores: gig.cantores.map(entry => ({
+      cantorNome: getCantorNameById(entry.cantorId),
+      musicas: entry.musicas.map(mid => {
+        const music = state.musicas.find(m => m.id === mid);
+        return music ? {
+          titulo: music.titulo,
+          tom: music.tom,
+          letra: music.letra,
+          youtubeLink: music.youtubeLink
+        } : null;
+      }).filter(Boolean)
+    })),
+    sharedBy: currentUser?.email || 'Anônimo',
+    sharedAt: new Date().toISOString()
+  };
+  
+  try {
+    const shareId = await shareGigToFirebase(shareData);
+    const shareUrl = `${window.location.origin}${window.location.pathname}?shared=${shareId}`;
+    
+    if (navigator.share) {
+      await navigator.share({
+        title: `Gig: ${gig.nome}`,
+        text: `Confira o repertório da gig "${gig.nome}"`,
+        url: shareUrl
+      });
+    } else {
+      await navigator.clipboard.writeText(shareUrl);
+      showAlert('Link de compartilhamento copiado para a área de transferência!');
+    }
+  } catch (error) {
+    showAlert('Erro ao compartilhar gig. Tente novamente.');
+  }
+}
+
+// Page rendering functions
+function openPage(page) {
+  document.querySelectorAll('.menu-bottom button').forEach(b => b.classList.remove('active'));
+  const menuBtn = document.getElementById('m-' + page);
+  if (menuBtn) menuBtn.classList.add('active');
+  
+  const screen = document.getElementById('screen');
+  
+  if (page === 'home') {
+    renderHome();
+  } else if (page === 'gigs') {
+    renderGigs();
+  } else if (page === 'cantores') {
+    renderCantores();
+  } else if (page === 'musicas') {
+    renderMusicas();
+  } else if (page === 'config') {
+    renderConfig();
+  }
+}
+
+function renderHome() {
+  const screen = document.getElementById('screen');
+  screen.innerHTML = `
+    <div class="card">
+      <h3>🏠 Bem-vindo ao Setlist</h3>
+      <div class="row" style="margin-bottom:20px">
+        <div class="card" style="flex:1;text-align:center">
+          <h4 style="color:var(--accent);margin:0 0 8px 0;font-size:24px">${state.gigs.length}</h4>
+          <div class="small">Gigs Cadastradas</div>
+        </div>
+        <div class="card" style="flex:1;text-align:center">
+          <h4 style="color:var(--accent);margin:0 0 8px 0;font-size:24px">${state.cantores.length}</h4>
+          <div class="small">Cantores</div>
+        </div>
+        <div class="card" style="flex:1;text-align:center">
+          <h4 style="color:var(--accent);margin:0 0 8px 0;font-size:24px">${state.musicas.length}</h4>
+          <div class="small">Músicas no Banco</div>
+        </div>
+      </div>
+      
+      <h4>Próximas Gigs</h4>
+      <div id="homeGigsList"></div>
+    </div>
+  `;
+  
+  const gigsList = document.getElementById('homeGigsList');
+  if (state.gigs.length === 0) {
+    gigsList.innerHTML = '<div class="small">Nenhuma gig cadastrada. Vá para a seção Gigs para criar sua primeira!</div>';
+  } else {
+    gigsList.innerHTML = state.gigs.map((g, i) => `
+      <div class="listItem" onclick="openGig(${i})">
+        <b>${escape(g.nome)}</b>
+        <div class="small">${escape(g.data || 'Data não definida')} • ${g.cantores?.length || 0} cantores</div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderGigs() {
+  const screen = document.getElementById('screen');
+  screen.innerHTML = `
+    <div class="row">
+      <div class="card" style="flex:1">
+        <h3>📅 Gigs</h3>
+        <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+          <input id="gNome" placeholder="Nome da gig" style="flex:1;min-width:200px">
+          <input id="gData" type="date" style="flex:1;min-width:150px">
+          <button class="btn" onclick="addGig()">Adicionar</button>
+        </div>
+        <div id="gigsList"></div>
+      </div>
+      <div class="card" style="width:320px">
+        <h3>💡 Ajuda</h3>
+        <div class="small">
+          Clique em uma gig para abrir e gerenciar cantores e músicas. 
+          Use os ícones na interface da gig para adicionar cantores (🎤), 
+          músicas (🎵), compartilhar (📤) ou exportar resumo (📄).
+        </div>
+      </div>
+    </div>
+  `;
+  
+  renderGigsList();
+}
+
+function renderGigsList() {
+  const list = document.getElementById('gigsList');
+  if (!list) return;
+  
+  if (state.gigs.length === 0) {
+    list.innerHTML = '<div class="small">Nenhuma gig cadastrada</div>';
+    return;
+  }
+  
+  list.innerHTML = state.gigs.map((g, i) => `
+    <div class="listItem" onclick="openGig(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <b>${escape(g.nome)}</b>
+          <div class="small">${escape(g.data || 'Data não definida')} • ${g.cantores?.length || 0} cantores</div>
+        </div>
+        <button class="btn danger" style="padding:6px 12px" onclick="event.stopPropagation(); deleteGig(${i})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addGig() {
+  const nome = document.getElementById('gNome')?.value?.trim();
+  const data = document.getElementById('gData')?.value?.trim();
+  
+  if (!nome) {
+    showAlert('Nome obrigatório');
+    return;
+  }
+  
+  state.gigs.push({
+    id: uid(),
+    nome: nome,
+    data: data,
+    cantores: []
+  });
+  
+  saveToFirebase();
+  
+  // Clear form
+  document.getElementById('gNome').value = '';
+  document.getElementById('gData').value = '';
+  
+  renderGigsList();
+}
+
+function deleteGig(index) {
+  showConfirm('Deseja realmente excluir esta gig?', () => {
+    state.gigs.splice(index, 1);
+    saveToFirebase();
+    renderGigsList();
+  });
+}
+
+function openGig(index) {
+  currentGigIndex = index;
+  const gig = state.gigs[index];
+  
+  const screen = document.getElementById('screen');
+  screen.innerHTML = `
+    <div class="split">
+      <div class="leftPane">
+        <div class="leftHeader">
+          <div>
+            <b>${escape(gig.nome)}</b>
+            <div class="small">${escape(gig.data || 'Data não definida')}</div>
+          </div>
+          <div class="icons">
+            <button class="iconBtn" onclick="addSingerToGig()" title="Adicionar cantor">🎤</button>
+            <button class="iconBtn" onclick="addMusicToGig()" title="Adicionar música">🎵</button>
+            <button class="iconBtn" onclick="shareGig(${index})" title="Compartilhar gig">📤</button>
+            <button class="iconBtn" onclick="exportGigPDF()" title="Exportar resumo">📄</button>
+            <button class="iconBtn" onclick="renderGigs()" title="Voltar">←</button>
+          </div>
+        </div>
+        <div style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch">
+          <div id="gigSingersList"></div>
+        </div>
+      </div>
+      <div class="rightPane" id="gigRight">
+        <div class="small" style="text-align:center;margin-top:40px">
+          Selecione um cantor à esquerda para ver as músicas
+        </div>
+      </div>
+    </div>
+  `;
+  
+  renderGigSingers();
+}
+
+function renderGigSingers() {
+  const gig = state.gigs[currentGigIndex];
+  const list = document.getElementById('gigSingersList');
+  
+  if (!list) return;
+  
+  if (!gig.cantores || gig.cantores.length === 0) {
+    list.innerHTML = '<div class="small" style="padding:24px;text-align:center">Nenhum cantor na gig.<br>Use 🎤 para adicionar.</div>';
+    return;
+  }
+  
+  list.innerHTML = gig.cantores.map((entry, ci) => {
+    const singer = state.cantores.find(c => c.id === entry.cantorId) || { nome: '— sem cantor —' };
+    return `
+      <div class="listItem ${selectedGigSinger === ci ? 'selected' : ''}" onclick="openGigSinger(${ci})">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <b>${escape(singer.nome)}</b>
+            <div class="small">${entry.musicas?.length || 0} músicas</div>
+          </div>
+          <button class="btn danger" style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation(); removeSingerFromGig(${ci})">×</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openGigSinger(singerIndex) {
+  selectedGigSinger = singerIndex;
+  renderGigSingers();
+  
+  const gig = state.gigs[currentGigIndex];
+  const entry = gig.cantores[singerIndex];
+  const singer = state.cantores.find(c => c.id === entry.cantorId) || { nome: '—' };
+  
+  const right = document.getElementById('gigRight');
+  right.innerHTML = `
+    <div class="titulo">${escape(singer.nome)}</div>
+    <div class="small" style="margin-bottom:16px">Músicas desta gig</div>
+    <div id="gigSongsList"></div>
+  `;
+  
+  const songsList = document.getElementById('gigSongsList');
+  
+  if (!entry.musicas || entry.musicas.length === 0) {
+    songsList.innerHTML = '<div class="small">Nenhuma música atribuída</div>';
+    return;
+  }
+  
+  songsList.innerHTML = entry.musicas.map((mid, mi) => {
+    const music = state.musicas.find(m => m.id === mid) || { titulo: '[música removida]' };
+    return `
+      <div class="listItem" onclick="showMusicDetails('${mid}')">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <b>${escape(music.titulo)}</b>
+            <div class="small">Tom: ${escape(music.tom || '—')}</div>
+            ${music.youtubeLink ? `<div class="small"><a href="${formatYouTubeLink(music.youtubeLink)}" target="_blank" class="youtube-link">🎬 YouTube</a></div>` : ''}
+          </div>
+          <button class="btn danger" style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation(); removeMusicFromGig(${singerIndex}, ${mi})">×</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addSingerToGig() {
+  if (state.cantores.length === 0) {
+    showAlert('Nenhum cantor cadastrado. Vá para a seção Cantores primeiro.');
+    return;
+  }
+  
+  const html = `
+    <h4>Adicionar cantor à gig</h4>
+    <div class="row-gap">
+      <select id="selCantors">
+        <option value="">— selecione cantor cadastrado —</option>
+        ${state.cantores.map(c => `<option value="${c.id}">${escape(c.nome)}</option>`).join('')}
+      </select>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" onclick="addSelectedSingerToGig()">Adicionar</button>
+        <button class="btn secondary" onclick="this.closest('.modal').remove()">Cancelar</button>
+      </div>
+    </div>
+  `;
+  
+  openModal(html);
+}
+
+function addSelectedSingerToGig() {
+  const cantorId = document.querySelector('#selCantors').value;
+  if (!cantorId) {
+    showAlert('Selecione um cantor');
+    return;
+  }
+  
+  const gig = state.gigs[currentGigIndex];
+  
+  if (!gig.cantores.find(x => x.cantorId === cantorId)) {
+    gig.cantores.push({ cantorId: cantorId, musicas: [] });
+    saveToFirebase();
+    renderGigSingers();
+  }
+  
+  document.querySelector('.modal').remove();
+}
+
+function removeSingerFromGig(singerIndex) {
+  showConfirm('Remover este cantor da gig?', () => {
+    const gig = state.gigs[currentGigIndex];
+    gig.cantores.splice(singerIndex, 1);
+    saveToFirebase();
+    
+    selectedGigSinger = -1;
+    renderGigSingers();
+    
+    const right = document.getElementById('gigRight');
+    right.innerHTML = '<div class="small" style="text-align:center;margin-top:40px">Selecione um cantor à esquerda para ver as músicas</div>';
+  });
+}
+
+function addMusicToGig() {
+  const gig = state.gigs[currentGigIndex];
+  
+  if (!gig.cantores || gig.cantores.length === 0) {
+    showAlert('Adicione pelo menos um cantor à gig primeiro.');
+    return;
+  }
+  
+  if (state.musicas.length === 0) {
+    showAlert('Nenhuma música no banco. Cadastre músicas primeiro na seção Cantores ou Músicas.');
+    return;
+  }
+  
+  selectedMusicIds.clear();
+  
+  const html = `
+    <h4>Adicionar música à gig</h4>
+    <div class="row-gap">
+      <div class="search-controls">
+        <input type="text" id="musicSearch" placeholder="Buscar por música ou cantor..." style="flex:1;font-size:16px" oninput="filterMusicTable()">
+        <select id="cantorFilter" onchange="filterMusicTable()">
+          <option value="">Todos os cantores</option>
+          ${state.cantores.map(c => `<option value="${c.id}">${escape(c.nome)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="order-controls">
+        <button class="order-btn ${musicSortOrder === 'music' ? 'active' : ''}" onclick="changeSortOrder('music')">Por Música</button>
+        <button class="order-btn ${musicSortOrder === 'cantor' ? 'active' : ''}" onclick="changeSortOrder('cantor')">Por Cantor</button>
+      </div>
+      <div style="max-height:400px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-small)">
+        <table class="music-table" id="musicTable">
+          <thead>
+            <tr>
+              <th style="width:40px">Sel.</th>
+              <th>Música</th>
+              <th>Cantor</th>
+              <th>Tom</th>
+              <th style="width:120px">Cantor da Gig</th>
+            </tr>
+          </thead>
+          <tbody id="musicTableBody">
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" onclick="addSelectedMusicsToGig()" id="addSelectedBtn" disabled>Adicionar Selecionadas (0)</button>
+        <button class="btn secondary" onclick="this.closest('.modal').remove()">Cancelar</button>
+      </div>
+    </div>
+  `;
+  
+  const modal = openModal(html);
+  renderMusicTable();
+}
+
+function changeSortOrder(order) {
+  musicSortOrder = order;
+  renderMusicTable();
+}
+
+function renderMusicTable() {
+  const tbody = document.getElementById('musicTableBody');
+  const searchTerm = document.getElementById('musicSearch')?.value?.toLowerCase() || '';
+  const cantorFilter = document.getElementById('cantorFilter')?.value || '';
+  const gig = state.gigs[currentGigIndex];
+  
+  let filteredMusics = state.musicas.filter(m => {
+    const titleMatch = m.titulo.toLowerCase().includes(searchTerm);
+    const cantorName = getCantorNameById(m.cantorId).toLowerCase();
+    const cantorMatch = cantorName.includes(searchTerm);
+    const filterMatch = !cantorFilter || m.cantorId === cantorFilter;
+    
+    return (titleMatch || cantorMatch) && filterMatch;
+  });
+  
+  // Sort based on selected order
+  if (musicSortOrder === 'music') {
+    filteredMusics.sort((a, b) => a.titulo.localeCompare(b.titulo));
+  } else {
+    filteredMusics.sort((a, b) => {
+      const cantorA = getCantorNameById(a.cantorId);
+      const cantorB = getCantorNameById(b.cantorId);
+      const cantorCompare = cantorA.localeCompare(cantorB);
+      if (cantorCompare === 0) {
+        return a.titulo.localeCompare(b.titulo);
+      }
+      return cantorCompare;
+    });
+  }
+  
+  tbody.innerHTML = filteredMusics.map(music => `
+    <tr onclick="toggleMusicSelection('${music.id}')" id="row-${music.id}">
+      <td><input type="checkbox" id="check-${music.id}" onchange="event.stopPropagation(); toggleMusicSelection('${music.id}')"></td>
+      <td>${escape(music.titulo)}</td>
+      <td>${escape(getCantorNameById(music.cantorId))}</td>
+      <td>${escape(music.tom || '—')}</td>
+      <td>
+        <select id="gigCantor-${music.id}" onclick="event.stopPropagation()" style="font-size:12px;padding:4px;width:100%">
+          ${gig.cantores.map(entry => {
+            const singer = state.cantores.find(c => c.id === entry.cantorId);
+            const isOriginal = music.cantorId === entry.cantorId;
+            return `<option value="${entry.cantorId}" ${isOriginal ? 'selected' : ''}>${escape(singer?.nome || '—')}${isOriginal ? ' (original)' : ''}</option>`;
+          }).join('')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterMusicTable() {
+  renderMusicTable();
+}
+
+function toggleMusicSelection(musicId) {
+  const checkbox = document.getElementById(`check-${musicId}`);
+  const row = document.getElementById(`row-${musicId}`);
+  
+  if (selectedMusicIds.has(musicId)) {
+    selectedMusicIds.delete(musicId);
+    checkbox.checked = false;
+    row.classList.remove('selected');
+  } else {
+    selectedMusicIds.add(musicId);
+    checkbox.checked = true;
+    row.classList.add('selected');
+  }
+  
+  const addBtn = document.getElementById('addSelectedBtn');
+  const count = selectedMusicIds.size;
+  addBtn.textContent = `Adicionar Selecionadas (${count})`;
+  addBtn.disabled = count === 0;
+}
+
+function addSelectedMusicsToGig() {
+  if (selectedMusicIds.size === 0) {
+    showAlert('Selecione pelo menos uma música');
+    return;
+  }
+  
+  const gig = state.gigs[currentGigIndex];
+  
+  selectedMusicIds.forEach(musicId => {
+    const gigCantorSelect = document.getElementById(`gigCantor-${musicId}`);
+    const selectedCantorId = gigCantorSelect?.value;
+    
+    if (selectedCantorId) {
+      let singerEntry = gig.cantores.find(s => s.cantorId === selectedCantorId);
+      
+      if (singerEntry) {
+        if (!singerEntry.musicas) {
+          singerEntry.musicas = [];
+        }
+        
+        if (!singerEntry.musicas.includes(musicId)) {
+          singerEntry.musicas.push(musicId);
+        }
+      }
+    }
+  });
+  
+  saveToFirebase();
+  renderGigSingers();
+  
+  document.querySelector('.modal').remove();
+  showAlert(`${selectedMusicIds.size} música(s) adicionada(s) à gig!`);
+}
+
+function removeMusicFromGig(singerIndex, musicIndex) {
+  showConfirm('Remover esta música da gig?', () => {
+    const gig = state.gigs[currentGigIndex];
+    gig.cantores[singerIndex].musicas.splice(musicIndex, 1);
+    saveToFirebase();
+    openGigSinger(singerIndex);
+  });
+}
+
+function exportGigPDF() {
+  const gig = state.gigs[currentGigIndex];
+  
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const left = 40;
+    const maxWidth = 520;
+    let y = 60;
+    
+    doc.setFontSize(18);
+    doc.text(gig.nome || 'Gig', left, y);
+    y += 26;
+    doc.setFontSize(12);
+    
+    if (gig.data) {
+      doc.text(`Data: ${gig.data}`, left, y);
+      y += 20;
+    }
+    
+    for (let i = 0; i < gig.cantores.length; i++) {
+      const entry = gig.cantores[i];
+      const singerName = getCantorNameById(entry.cantorId) || '— sem cantor —';
+      
+      if (y > 760) { doc.addPage(); y = 60; }
+      doc.setFontSize(14);
+      doc.text(singerName, left, y);
+      y += 18;
+      doc.setFontSize(12);
+      
+      if (!entry.musicas || entry.musicas.length === 0) {
+        const lines = doc.splitTextToSize('- (sem músicas)', maxWidth);
+        lines.forEach(line => {
+          if (y > 760) { doc.addPage(); y = 60; }
+          doc.text(line, left + 10, y);
+          y += 14;
+        });
+      } else {
+        for (let j = 0; j < entry.musicas.length; j++) {
+          const mid = entry.musicas[j];
+          const music = state.musicas.find(m => m.id === mid);
+          let titleLine = music ? `- ${music.titulo}. Tom: ${music.tom || ''}` : '- [música removida]';
+          if (music && music.youtubeLink) {
+            titleLine += ` | YouTube: ${formatYouTubeLink(music.youtubeLink)}`;
+          }
+          const lines = doc.splitTextToSize(titleLine, maxWidth);
+          lines.forEach(line => {
+            if (y > 760) { doc.addPage(); y = 60; }
+            doc.text(line, left + 10, y);
+            y += 14;
+          });
+        }
+      }
+      y += 10;
+    }
+    
+    doc.save((gig.nome || 'gig') + '_resumo.pdf');
+  } catch (e) {
+    console.error(e);
+    showAlert('Erro ao exportar PDF');
+  }
+}
+
+function renderCantores() {
+  const screen = document.getElementById('screen');
+  screen.innerHTML = `
+    <div class="card">
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <div style="flex:1;min-width:300px">
+          <h3>🎤 Cantores</h3>
+          <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+            <input id="newCantorName" placeholder="Nome do cantor" style="flex:1;min-width:200px">
+            <button class="btn" onclick="addCantor()">Adicionar</button>
+          </div>
+          <div id="cantoresList"></div>
+        </div>
+        <div style="flex:2;min-width:300px">
+          <h3>Detalhes</h3>
+          <div id="cantorDetail" class="card small">Selecione um cantor à esquerda</div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  renderCantoresList();
+}
+
+function renderCantoresList() {
+  const list = document.getElementById('cantoresList');
+  if (!list) return;
+  
+  if (state.cantores.length === 0) {
+    list.innerHTML = '<div class="small">Nenhum cantor cadastrado</div>';
+    return;
+  }
+  
+  list.innerHTML = state.cantores.map((c, ci) => `
+    <div class="listItem" onclick="openCantorDetail(${ci})">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${escape(c.nome)}</b>
+        <button class="btn danger" style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation(); deleteCantor(${ci})">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCantor() {
+  const name = document.getElementById('newCantorName')?.value?.trim();
+  if (!name) {
+    showAlert('Nome obrigatório');
+    return;
+  }
+  
+  state.cantores.push({ id: uid(), nome: name });
+  saveToFirebase();
+  
+  document.getElementById('newCantorName').value = '';
+  renderCantoresList();
+}
+
+function deleteCantor(index) {
+  const cantor = state.cantores[index];
+  const hasMusicas = state.musicas.some(m => m.cantorId === cantor.id);
+  
+  if (hasMusicas) {
+    showAlert('Este cantor possui músicas cadastradas. Remova as músicas primeiro.');
+    return;
+  }
+  
+  showConfirm('Deseja realmente excluir este cantor?', () => {
+    state.cantores.splice(index, 1);
+    saveToFirebase();
+    renderCantoresList();
+    
+    const detail = document.getElementById('cantorDetail');
+    if (detail) {
+      detail.innerHTML = 'Selecione um cantor à esquerda';
+    }
+  });
+}
+
+function openCantorDetail(index) {
+  currentCantorIndex = index;
+  const cantor = state.cantores[index];
+  const detail = document.getElementById('cantorDetail');
+  
+  detail.innerHTML = `
+    <div class="titulo">${escape(cantor.nome)}</div>
+    <div class="small" style="margin-top:8px">Músicas cadastradas para este cantor</div>
+    <div id="cantorSongs"></div>
+    <div style="margin-top:24px">
+      <h4>Adicionar música</h4>
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn secondary" onclick="toggleManualForm()">✏️ Entrada Manual</button>
+      </div>
+      <div id="manualMusicForm" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <input id="mTitle" placeholder="Título da música">
+          <input id="mTom" placeholder="Tom (ex: G, Am, C#)">
+          <input id="mIntro" placeholder="Intro/Progressão">
+          <input id="mYoutubeLink" placeholder="Link do YouTube (opcional)">
+          <textarea id="mLetra" placeholder="Letra da música"></textarea>
+          <input id="mInfos" placeholder="Informações adicionais">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn" onclick="saveMusicManual()">Salvar música</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  renderCantorSongs();
+}
+
+function renderCantorSongs() {
+  const cantor = state.cantores[currentCantorIndex];
+  const list = document.getElementById('cantorSongs');
+  if (!list) return;
+  
+  const songs = state.musicas.filter(m => m.cantorId === cantor.id);
+  
+  if (songs.length === 0) {
+    list.innerHTML = '<div class="small">Nenhuma música cadastrada</div>';
+    return;
+  }
+  
+  list.innerHTML = songs.map(s => `
+    <div class="listItem" onclick="showMusicDetails('${s.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <b>${escape(s.titulo)}</b>
+          <div class="small">Tom: ${escape(s.tom || '—')}</div>
+          ${s.youtubeLink ? `<div class="small"><a href="${formatYouTubeLink(s.youtubeLink)}" target="_blank" class="youtube-link">🎬 YouTube</a></div>` : ''}
+        </div>
+        <button class="btn danger" style="padding:4px 8px;font-size:12px" onclick="event.stopPropagation(); deleteMusic('${s.id}')">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleManualForm() {
+  const form = document.getElementById('manualMusicForm');
+  const btn = event.target;
+  
+  if (form.style.display === 'none') {
+    form.style.display = 'block';
+    btn.textContent = '🔼 Ocultar Manual';
+  } else {
+    form.style.display = 'none';
+    btn.textContent = '✏️ Entrada Manual';
+  }
+}
+
+function saveMusicManual() {
+  const titulo = document.getElementById('mTitle').value.trim();
+  const tom = document.getElementById('mTom').value.trim();
+  const intro = document.getElementById('mIntro').value.trim();
+  const youtubeLink = document.getElementById('mYoutubeLink').value.trim();
+  const letra = document.getElementById('mLetra').value;
+  const infos = document.getElementById('mInfos').value.trim();
+  
+  if (!titulo) {
+    showAlert('Título obrigatório');
+    return;
+  }
+  
+  const cantor = state.cantores[currentCantorIndex];
+  const newMusic = {
+    id: uid(),
+    titulo: titulo,
+    tom: tom,
+    intro: intro,
+    youtubeLink: formatYouTubeLink(youtubeLink),
+    letra: letra,
+    infos: infos,
+    cantorId: cantor.id
+  };
+  
+  state.musicas.push(newMusic);
+  saveToFirebase();
+  
+  // Clear form
+  document.getElementById('mTitle').value = '';
+  document.getElementById('mTom').value = '';
+  document.getElementById('mIntro').value = '';
+  document.getElementById('mYoutubeLink').value = '';
+  document.getElementById('mLetra').value = '';
+  document.getElementById('mInfos').value = '';
+  
+  renderCantorSongs();
+}
+
+function renderMusicas() {
+  const screen = document.getElementById('screen');
+  screen.innerHTML = `
+    <div class="split">
+      <div class="leftPane">
+        <div class="leftHeader">
+          <b>🎵 Banco de Músicas</b>
+        </div>
+        <div style="padding:24px;flex:1;overflow:auto;-webkit-overflow-scrolling:touch">
+          <div style="margin-bottom:16px">
+            <input id="filterSong" placeholder="Buscar por título ou cantor..." style="font-size:16px" oninput="renderSongsList()">
+          </div>
+          <div class="order-controls">
+            <button class="order-btn ${musicSortOrder === 'music' ? 'active' : ''}" onclick="changeMusicListOrder('music')">Por Música</button>
+            <button class="order-btn ${musicSortOrder === 'cantor' ? 'active' : ''}" onclick="changeMusicListOrder('cantor')">Por Cantor</button>
+          </div>
+          <div id="songsList"></div>
+        </div>
+      </div>
+      <div class="rightPane" id="songDetail">
+        <div class="small" style="text-align:center;margin-top:40px">
+          Selecione uma música à esquerda
+        </div>
+      </div>
+    </div>
+  `;
+  
+  renderSongsList();
+}
+
+function changeMusicListOrder(order) {
+  musicSortOrder = order;
+  renderSongsList();
+}
+
+function renderSongsList() {
+  const list = document.getElementById('songsList');
+  if (!list) return;
+  
+  const query = document.getElementById('filterSong')?.value?.trim()?.toLowerCase() || '';
+  let filtered = state.musicas.filter(m => {
+    const titleMatch = m.titulo.toLowerCase().includes(query);
+    const cantorMatch = getCantorNameById(m.cantorId).toLowerCase().includes(query);
+    return titleMatch || cantorMatch;
+  });
+  
+  // Sort based on selected order
+  if (musicSortOrder === 'music') {
+    filtered.sort((a, b) => a.titulo.localeCompare(b.titulo));
+  } else {
+    filtered.sort((a, b) => {
+      const cantorA = getCantorNameById(a.cantorId);
+      const cantorB = getCantorNameById(b.cantorId);
+      const cantorCompare = cantorA.localeCompare(cantorB);
+      if (cantorCompare === 0) {
+        return a.titulo.localeCompare(b.titulo);
+      }
+      return cantorCompare;
+    });
+  }
+  
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="small">
+        ${query ? 'Nenhuma música encontrada' : 'Seu banco está vazio'}
+      </div>
+      <div class="small" style="margin-top:12px">
+        Adicione músicas manualmente na seção Cantores
+      </div>
+    `;
+    return;
+  }
+  
+  list.innerHTML = filtered.map(m => `
+    <div class="listItem" onclick="showMusicDetails('${m.id}')">
+      <b>${escape(m.titulo)}</b>
+      <div class="small">${escape(getCantorNameById(m.cantorId))} • Tom: ${escape(m.tom || '—')}</div>
+      ${m.youtubeLink ? `<div class="small"><a href="${formatYouTubeLink(m.youtubeLink)}" target="_blank" class="youtube-link">🎬 YouTube</a></div>` : ''}
+    </div>
+  `).join('');
+}
+
+let lyricsFontSize = 16;
+
+function showMusicDetails(musicId) {
+  const music = state.musicas.find(m => m.id === musicId);
+  if (!music) return;
+  
+  const detail = document.getElementById('songDetail') || document.getElementById('gigRight') || document.getElementById('cantorDetail');
+  
+  if (!detail) {
+    showAlert('Painel de detalhes não encontrado');
+    return;
+  }
+  
+  detail.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="titulo">${escape(music.titulo)}</div>
+        <div class="small">${escape(getCantorNameById(music.cantorId))}</div>
+        ${music.youtubeLink ? `<div class="small"><a href="${formatYouTubeLink(music.youtubeLink)}" target="_blank" class="youtube-link">🎬 Assistir no YouTube</a></div>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="iconBtn" onclick="decreaseFontSize()" title="Diminuir fonte">A-</button>
+        <button class="iconBtn" onclick="increaseFontSize()" title="Aumentar fonte">A+</button>
+        <button class="iconBtn" onclick="exportMusicPDF('${music.id}')" title="Exportar PDF">📄</button>
+      </div>
+    </div>
+    <div class="meta">Tom: <strong>${escape(music.tom || '—')}</strong></div>
+    <div style="margin-bottom:16px"><strong>Intro:</strong> ${escape(music.intro || '—')}</div>
+    <div style="margin-bottom:16px">
+      <strong>Letra:</strong>
+      <pre class="letra" id="musicLyrics" style="font-size:${lyricsFontSize}px">${escape(music.letra || '—')}</pre>
+    </div>
+    <div>
+      <strong>Informações:</strong>
+      <div class="small">${escape(music.infos || '—')}</div>
+    </div>
+  `;
+}
+
+function increaseFontSize() {
+  lyricsFontSize += 2;
+  const lyrics = document.getElementById('musicLyrics');
+  if (lyrics) lyrics.style.fontSize = lyricsFontSize + 'px';
+}
+
+function decreaseFontSize() {
+  if (lyricsFontSize > 10) lyricsFontSize -= 2;
+  const lyrics = document.getElementById('musicLyrics');
+  if (lyrics) lyrics.style.fontSize = lyricsFontSize + 'px';
+}
+
+function exportMusicPDF(musicId) {
+  const music = state.musicas.find(m => m.id === musicId);
+  if (!music) return;
+  
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    doc.setFontSize(18);
+    doc.text(music.titulo, 40, 60);
+    doc.setFontSize(12);
+    doc.text(`Cantor: ${getCantorNameById(music.cantorId)}`, 40, 86);
+    doc.text(`Tom: ${music.tom || ''}`, 40, 104);
+    doc.text(`Intro: ${music.intro || ''}`, 40, 122);
+    
+    if (music.youtubeLink) {
+      doc.text(`YouTube: ${formatYouTubeLink(music.youtubeLink)}`, 40, 140);
+    }
+    
+    const text = (music.letra || '') + '\n\nInfos: ' + (music.infos || '');
+    const lines = doc.splitTextToSize(text, 520);
+    doc.setFontSize(11);
+    doc.text(lines, 40, music.youtubeLink ? 168 : 150);
+    doc.save((music.titulo || 'musica') + '.pdf');
+  } catch (e) {
+    console.error(e);
+    showAlert('Erro ao exportar PDF');
+  }
+}
+
+function deleteMusic(musicId) {
+  showConfirm('Deseja realmente excluir esta música?', () => {
+    const index = state.musicas.findIndex(m => m.id === musicId);
+    if (index !== -1) {
+      state.musicas.splice(index, 1);
+      
+      // Remove from all gigs
+      state.gigs.forEach(gig => {
+        gig.cantores.forEach(cantor => {
+          if (cantor.musicas) {
+            const musicIndex = cantor.musicas.indexOf(musicId);
+            if (musicIndex !== -1) {
+              cantor.musicas.splice(musicIndex, 1);
+            }
+          }
+        });
+      });
+      
+      saveToFirebase();
+      
+      if (currentCantorIndex !== -1) {
+        renderCantorSongs();
+      } else {
+        renderSongsList();
+      }
+      
+      const detail = document.getElementById('songDetail');
+      if (detail) {
+        detail.innerHTML = '<div class="small" style="text-align:center;margin-top:40px">Selecione uma música à esquerda</div>';
+      }
+    }
+  });
+}
+
+function exportAllGigsPDF() {
+  if (state.gigs.length === 0) {
+    showAlert('Nenhuma gig cadastrada para exportar');
+    return;
+  }
+  
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const left = 40;
+    const maxWidth = 520;
+    let y = 60;
+    
+    doc.setFontSize(20);
+    doc.text('Resumo de Todas as Gigs', left, y);
+    y += 40;
+    
+    for (let gigIndex = 0; gigIndex < state.gigs.length; gigIndex++) {
+      const gig = state.gigs[gigIndex];
+      
+      if (y > 700) { doc.addPage(); y = 60; }
+      
+      doc.setFontSize(16);
+      doc.text(`${gigIndex + 1}. ${gig.nome}`, left, y);
+      y += 20;
+      doc.setFontSize(12);
+      
+      if (gig.data) {
+        doc.text(`Data: ${gig.data}`, left + 20, y);
+        y += 16;
+      }
+      
+      if (!gig.cantores || gig.cantores.length === 0) {
+        doc.text('(Nenhum cantor cadastrado)', left + 20, y);
+        y += 16;
+      } else {
+        for (let i = 0; i < gig.cantores.length; i++) {
+          const entry = gig.cantores[i];
+          const singerName = getCantorNameById(entry.cantorId) || '— sem cantor —';
+          
+          if (y > 760) { doc.addPage(); y = 60; }
+          doc.setFontSize(13);
+          doc.text(`• ${singerName}`, left + 20, y);
+          y += 16;
+          doc.setFontSize(11);
+          
+          if (!entry.musicas || entry.musicas.length === 0) {
+            doc.text('  (sem músicas)', left + 40, y);
+            y += 14;
+          } else {
+            for (let j = 0; j < entry.musicas.length; j++) {
+              const mid = entry.musicas[j];
+              const music = state.musicas.find(m => m.id === mid);
+              let titleLine = music ? `  - ${music.titulo} (${music.tom || 'sem tom'})` : '  - [música removida]';
+              if (music && music.youtubeLink) {
+                titleLine += ` | YouTube: ${formatYouTubeLink(music.youtubeLink)}`;
+              }
+              const lines = doc.splitTextToSize(titleLine, maxWidth - 40);
+              lines.forEach(line => {
+                if (y > 760) { doc.addPage(); y = 60; }
+                doc.text(line, left + 40, y);
+                y += 12;
+              });
+            }
+          }
+        }
+      }
+      y += 20;
+    }
+    
+    doc.save('todas_as_gigs_resumo.pdf');
+  } catch (e) {
+    console.error(e);
+    showAlert('Erro ao exportar PDF');
+  }
+}
+
+function renderConfig() {
+  const screen = document.getElementById('screen');
+  screen.innerHTML = `
+    <div class="card">
+      <h3>⚙️ Configurações</h3>
+      <div class="row" style="margin-bottom:20px">
+        <div class="card" style="flex:1;text-align:center">
+          <h4 style="color:var(--accent);margin:0 0 8px 0;font-size:16px">Conta</h4>
+          <div class="small">${currentUser?.email || 'Não logado'}</div>
+          <div class="small">${currentUser?.displayName || ''}</div>
+        </div>
+        <div class="card" style="flex:1;text-align:center">
+          <h4 style="color:var(--accent);margin:0 0 8px 0;font-size:16px">Total</h4>
+          <div class="small">${state.gigs.length} Gigs</div>
+          <div class="small">${state.musicas.length} Músicas</div>
+        </div>
+        <div class="card" style="flex:1;text-align:center">
+          <h4 style="color:var(--accent);margin:0 0 8px 0;font-size:16px">Dados</h4>
+          <div class="small">☁️ Firebase</div>
+          <div class="small">Sincronização automática</div>
+        </div>
+      </div>
+      
+      <h4>Exportações</h4>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">
+        <button class="btn" onclick="exportData()">Exportar dados</button>
+        <button class="btn warning" onclick="exportAllGigsPDF()">Exportar resumo de todas as gigs</button>
+        <button class="btn secondary" onclick="importData()">Importar dados</button>
+        <button class="btn danger" onclick="clearData()">Limpar dados</button>
+      </div>
+      
+      <h4>📖 Como usar</h4>
+      <div class="small" style="line-height:1.6;background:var(--bg-secondary);padding:20px;border-radius:var(--radius-small);border:1px solid var(--border)">
+        <strong>🏠 Home:</strong> Visão geral dos seus dados e acesso rápido às gigs.<br><br>
+        
+        <strong>🎤 Cantores:</strong> Gerencie sua lista de cantores/músicos.<br>
+        • Clique em "Adicionar" para criar novos cantores<br>
+        • Selecione um cantor para ver suas músicas<br>
+        • Use "Entrada Manual" para adicionar músicas com letras, cifras e links do YouTube<br><br>
+        
+        <strong>🎵 Músicas:</strong> Visualize todo seu banco de músicas.<br>
+        • Use a busca para encontrar músicas rapidamente por título ou cantor<br>
+        • Ordene por música ou por cantor usando os botões de ordenação<br>
+        • Clique em uma música para ver letra completa e detalhes<br>
+        • Ajuste o tamanho da fonte com A+ e A-<br>
+        • Exporte músicas individuais em PDF<br><br>
+        
+        <strong>📅 Gigs:</strong> Organize seus eventos e repertórios.<br>
+        • Crie gigs com nome e data<br>
+        • Adicione cantores à gig usando o ícone 🎤<br>
+        • Adicione músicas usando o ícone 🎵:<br>
+        &nbsp;&nbsp;- Busque por música ou cantor<br>
+        &nbsp;&nbsp;- Filtre por cantor específico<br>
+        &nbsp;&nbsp;- Ordene por música ou cantor<br>
+        &nbsp;&nbsp;- Escolha para qual cantor da gig adicionar cada música<br>
+        • Compartilhe gigs com o ícone 📤 (gera link funcional)<br>
+        • Exporte resumo em PDF com o ícone 📄<br><br>
+        
+        <strong>⚙️ Configurações:</strong> Gerencie seus dados.<br>
+        • Exporte dados para backup<br>
+        • Importe dados de outros dispositivos<br>
+        • Exporte resumo completo de todas as gigs<br><br>
+        
+        <strong>💡 Dicas:</strong><br>
+        • Todos os dados são salvos automaticamente no Firebase<br>
+        • Links do YouTube são clicáveis nos detalhes e incluídos nos PDFs<br>
+        • Use exportar/importar para backup ou transferir dados<br>
+        • A tabela de músicas permite seleção múltipla e atribuição flexível de cantores<br>
+        • Compartilhamento de gigs gera links únicos que podem ser acessados por qualquer pessoa
+      </div>
+      
+      <input type="file" id="importFile" style="display:none" accept=".json">
+    </div>
+  `;
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'setlist_export.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  document.getElementById('importFile')?.click();
+}
+
+function clearData() {
+  showConfirm('Tem certeza que deseja limpar todos os dados? Esta ação não pode ser desfeita.', () => {
+    state = { gigs: [], cantores: [], musicas: [], sharedGigs: [] };
+    saveToFirebase();
+    openPage('home');
+  });
+}
+
+// Initialize app
+function initializeApp() {
+  // Auth state observer
+  auth.onAuthStateChanged(async (user) => {
+    if (user) {
+      currentUser = user;
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'flex';
+      document.getElementById('userDisplay').textContent = user.email.split('@')[0];
+      document.getElementById('logoutBtn').style.display = 'block';
+      
+      await loadFromFirebase();
+      openPage('home');
+    } else {
+      currentUser = null;
+      state = { gigs: [], cantores: [], musicas: [], sharedGigs: [] };
+      
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('appContainer').style.display = 'none';
+      document.getElementById('userDisplay').textContent = '';
+      document.getElementById('logoutBtn').style.display = 'none';
+    }
+  });
+
+  // Auth button handlers
+  const loginBtn = document.getElementById('loginBtn');
+  const registerBtn = document.getElementById('registerBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+  
+  if (loginBtn) {
+    loginBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginUser();
+    });
+  }
+  
+  if (registerBtn) {
+    registerBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      registerUser();
+    });
+  }
+  
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showConfirm('Deseja realmente sair?', logoutUser);
+    });
+  }
+
+  if (forgotPasswordBtn) {
+    forgotPasswordBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetPassword();
+    });
+  }
+
+  // Tab handlers
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
+  
+  if (loginTab) {
+    loginTab.addEventListener('click', () => {
+      loginTab.classList.add('active');
+      registerTab.classList.remove('active');
+      document.getElementById('loginForm').style.display = 'flex';
+      document.getElementById('registerForm').style.display = 'none';
+    });
+  }
+
+  if (registerTab) {
+    registerTab.addEventListener('click', () => {
+      registerTab.classList.add('active');
+      loginTab.classList.remove('active');
+      document.getElementById('registerForm').style.display = 'flex';
+      document.getElementById('loginForm').style.display = 'none';
+    });
+  }
+
+  // Menu handlers
+  ['home', 'gigs', 'musicas', 'cantores', 'config'].forEach(page => {
+    const btn = document.getElementById('m-' + page);
+    if (btn) {
+      btn.addEventListener('click', () => openPage(page));
+    }
+  });
+
+  // Enter key handlers
+  ['loginEmail', 'loginPassword'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loginUser();
+        }
+      });
+    }
+  });
+
+  document.getElementById('registerConfirmPassword')?.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      registerUser();
+    }
+  });
+
+  // Import file handler
+  document.getElementById('importFile')?.addEventListener('change', (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data.gigs || !data.cantores || !data.musicas) {
+          showAlert('JSON inválido');
+          return;
+        }
+        state = data;
+        if (!state.sharedGigs) state.sharedGigs = [];
+        saveToFirebase();
+        showAlert('Dados importados com sucesso!');
+        openPage('home');
+      } catch (e) {
+        showAlert('Erro ao importar arquivo');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Check for shared gig in URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const sharedId = urlParams.get('shared');
+  if (sharedId) {
+    loadSharedGig(sharedId);
+  }
+}
+
+async function loadSharedGig(shareId) {
+  try {
+    const gigData = await getSharedGig(shareId);
+    if (gigData) {
+      showSharedGig(gigData);
+    } else {
+      showAlert('Gig compartilhada não encontrada ou expirada.');
+    }
+  } catch (error) {
+    showAlert('Erro ao carregar gig compartilhada.');
+  }
+}
+
+function showSharedGig(gigData) {
+  const html = `
+    <h4>🎵 Gig Compartilhada</h4>
+    <div class="small" style="margin-bottom:16px">
+      Compartilhada por: <strong>${escape(gigData.sharedBy)}</strong><br>
+      Data do compartilhamento: ${new Date(gigData.sharedAt).toLocaleDateString('pt-BR')}
+    </div>
+    <div style="margin-bottom:20px">
+      <h5>${escape(gigData.nome)}</h5>
+      <div class="small">${escape(gigData.data || 'Data não definida')}</div>
+    </div>
+    <div style="max-height:400px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-small);padding:16px">
+      ${gigData.cantores.map(entry => `
+        <div style="margin-bottom:16px">
+          <strong>${escape(entry.cantorNome)}</strong>
+          <div style="margin-left:16px">
+            ${entry.musicas.map(music => `
+              <div style="margin:8px 0">
+                • ${escape(music.titulo)} ${music.tom ? `(${escape(music.tom)})` : ''}
+                ${music.youtubeLink ? `<br>&nbsp;&nbsp;<a href="${formatYouTubeLink(music.youtubeLink)}" target="_blank" class="youtube-link">🎬 YouTube</a>` : ''}
+                ${music.letra ? `<br>&nbsp;&nbsp;<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px">Ver letra</summary><pre style="white-space:pre-wrap;font-size:11px;margin:8px 0;color:var(--text-secondary)">${escape(music.letra)}</pre></details>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+      <button class="btn secondary" onclick="this.closest('.modal').remove()">Fechar</button>
+    </div>
+  `;
+  
+  openModal(html);
+}
+
+// Start the app
+document.addEventListener('DOMContentLoaded', initializeApp);
+
+if (document.readyState !== 'loading') {
+  initializeApp();
+}
+</script>
+
+
+
+</body></html>
